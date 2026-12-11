@@ -31,7 +31,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define MOUSEKEY_WHEEL_INTERVAL 50
 // The default is 40
 #define MOUSEKEY_WHEEL_TIME_TO_MAX 100
-#define COMBO_COUNT 7  // Number of combos you have
 #define COMBO_TERM 50  // Timeout in ms
 
 // Pick good defaults for enabling homerow modifiers

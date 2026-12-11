@@ -35,7 +35,7 @@ enum combos {
     COMBO_CTRLA,
     COMBO_SAVE,
     COMBO_TAB,
-    COMBO_TMUX_SRCH
+    COMBO_TMUX_SRCH,
     COMBO_GMOD
 };
 
@@ -48,7 +48,7 @@ const uint16_t PROGMEM combo_tab[] = {KC_W, KC_E, COMBO_END};
 const uint16_t PROGMEM combo_tmux_srch[] = {KC_Q, KC_W, COMBO_END};
 const uint16_t PROGMEM combo_gmod[] = {LT(EXT,KC_BSPC), LGUI_T(KC_ENT), COMBO_END};
 
-combo_t key_combos[COMBO_COUNT] = {
+combo_t key_combos[] = {
     [COMBO_SETTINGS] = COMBO(combo_settings, MO(SETTINGS)),
     [COMBO_ESC] = COMBO(combo_esc, KC_ESC),
     [COMBO_DEL] = COMBO(combo_del, KC_DEL),
