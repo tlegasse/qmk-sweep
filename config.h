@@ -37,6 +37,17 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define TAPPING_TERM 200
 #define QUICK_TAP_TERM 125
 
+// Hold resolves as soon as another key is pressed AND released inside it
+// (kills the 200ms wait for SYM/EXT/GUI holds)
+#define PERMISSIVE_HOLD
+
+// Home-row mods only become mods when the next key is on the other hand
+#define CHORDAL_HOLD
+
+// Hold-taps pressed within 150ms of a previous letter resolve as taps
+// (scoped to non-thumb keys in get_flow_tap_term)
+#define FLOW_TAP_TERM 150
+
 // Underglow configuration
 #ifdef RGBLIGHT_ENABLE
 #    define RGBLIGHT_EFFECT_BREATHING

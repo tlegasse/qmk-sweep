@@ -69,18 +69,18 @@
 <text x="493.5" y="358.0" font-size="15" text-anchor="middle" fill="#8c959f">Bksp</text>
 <rect x="542.0" y="302.5" width="64" height="64" rx="8" fill="#f6f8fa" stroke="#afb8c1"/>
 <text x="574.0" y="340.5" font-size="15" text-anchor="middle" fill="#8c959f">Enter</text>
-<rect x="145.7" y="92.2" width="30.6" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="161.0" y="107.8" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">Tab</text>
-<rect x="72.1" y="87.5" width="37.8" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="91.0" y="103.0" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">^a [</text>
-<rect x="635.7" y="92.2" width="30.6" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="651.0" y="107.8" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">Del</text>
-<rect x="705.7" y="87.5" width="30.6" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="721.0" y="103.0" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">C-s</text>
-<rect x="215.7" y="220.2" width="30.6" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<rect x="215.1" y="220.2" width="31.8" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
 <text x="231.0" y="235.8" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">Esc</text>
-<rect x="565.7" y="220.2" width="30.6" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="581.0" y="235.8" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">C-a</text>
-<rect x="475.2" y="384.2" width="117.0" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="533.8" y="399.8" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">SETTINGS / GMOD</text>
+<rect x="635.1" y="80.2" width="31.8" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="651.0" y="95.8" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">Del</text>
+<rect x="564.5" y="220.2" width="33.0" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="581.0" y="235.8" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">C-A</text>
+<rect x="704.5" y="99.5" width="33.0" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="721.0" y="115.1" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">C-S</text>
+<rect x="145.1" y="80.2" width="31.8" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="161.0" y="95.8" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">Tab</text>
+<rect x="72.1" y="99.5" width="37.8" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="91.0" y="115.1" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">^a [</text>
+<rect x="512.5" y="384.2" width="42.6" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="533.8" y="399.8" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">GMOD</text>
 </svg>

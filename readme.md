@@ -58,29 +58,66 @@ Layer 3: FNC
 ![FNC layer](images/fnc.svg)
 
 Held with **A**. Arrow keys, Home/End, word jumps (`C-←` / `C-→`), tab
-switching (`C-PgUp` / `C-PgDn`) and the common editing shortcuts: copy
-(`C-c`), paste (`C-v`), cut (`C-x`), undo (`C-z`), select all (`C-a`), find
-(`C-f`) and `C-y`.
+switching (`C-PgUp` / `C-PgDn`) and the common editing shortcuts: copy,
+paste (`C-v`), cut, undo (`C-z`), select all (`C-a`), find (`C-f`) and
+redo (`C-y`). The small letter under each key is the vim key it stands for.
+
+Keys follow vim letters as they sit on Dvorak (h/j/k/l arrows, w/b word
+jumps, y/p/d copy/paste/cut, u undo, r redo). **v** toggles visual mode:
+Shift stays held so motions select, and any non-motion key (y, p, d, Esc,
+v again, or just typing) releases it before firing. Letting go of A and
+re-holding it keeps the selection going.
+
+**g** jumps to the top of the document (`C-Home`), so `gg` works as in vim;
+**G** (Shift thumb + g) jumps to the bottom. In visual mode both extend the
+selection.
+
+| Keys    | Does                                                         |
+|---------|--------------------------------------------------------------|
+| y       | Copy (the selection in visual mode)                          |
+| yy / Y  | Copy the current line                                        |
+| d       | Cut (in visual mode at once; otherwise after the dd window)  |
+| dd      | Cut the current line                                         |
+| D       | Cut to the end of the line                                   |
+| yj / yk | Copy this line and the one below / above                     |
+| dj / dk | Cut this line and the one below / above                      |
+| V       | Line-wise visual: select this line, j/k add lines            |
+| o / O   | Open a new line below / above                                |
+| x / X   | Delete the character under / before the cursor (`5x` works)  |
+| j + k   | Combo: leave visual mode, or Esc when not in it              |
+
+**Counts:** hold A and Backspace together and the numpad types a count
+instead of digits. Let go of Backspace, then press the command: `10j`,
+`3w`, `5dd`, `3yy`, `2dj`, `4yk`, `10G` (go to line 10). Letting go of A
+clears a count, and any key that doesn't take one drops it.
+
+V, Y, D, G, O and X use the Shift thumb. The yy/dd window is `LINE_TERM` (400 ms).
 
 Layer 4: SETTINGS
 -----------------
 
 ![SETTINGS layer](images/settings.svg)
 
-Reached with the **Backspace + Enter** combo. Either outer top key resets
-that half into the bootloader for flashing.
+Hold **Space** and **Backspace** together. Either outer top key resets that
+half into the bootloader for flashing.
 
 Layer 5: GMOD
 -------------
 
 ![GMOD layer](images/gmod.svg)
 
-Also reached with the **Backspace + Enter** combo. The right-hand numpad sends
+Reached with the **Backspace + Enter** combo. The right-hand numpad sends
 GUI+number for switching workspaces, and the left outer thumb is Shift so
 GUI+Shift+number moves a window to a workspace.
 
-> **Known issue:** SETTINGS and GMOD are bound to the same combo, so only one
-> of them can fire. One of them needs its own key pair.
+Layer 6: COUNT
+--------------
+
+![COUNT layer](images/count.svg)
+
+On when A and Backspace are both held. The numpad builds a vim count for the
+next FNC command instead of typing digits; every other key falls through
+to FNC.
 
 Combos
 ------
@@ -95,7 +132,8 @@ Combos
 | C + R           | Delete                       |
 | R + L           | Save (`C-s`)                 |
 | M + W           | `C-a`                        |
-| Bksp + Enter    | SETTINGS / GMOD layer        |
+| J + K on FNC    | Esc / cancel visual mode     |
+| Bksp + Enter    | GMOD layer                   |
 
 Timing
 ------
@@ -105,6 +143,19 @@ Timing
 | `TAPPING_TERM`   | 200 ms |
 | `QUICK_TAP_TERM` | 125 ms |
 | `COMBO_TERM`     | 50 ms  |
+
+Diagrams
+--------
+
+The images are drawn from `keymap.c`, so they never drift from the
+firmware. After changing the keymap, run
+
+```sh
+python3 scripts/draw_layers.py
+```
+
+Labels are translated to what Dvorak produces. New custom keycodes need a
+short label in the script's `CUSTOM` table.
 
 Building and flashing
 ---------------------
