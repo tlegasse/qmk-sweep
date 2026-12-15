@@ -36,11 +36,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // Pick good defaults for enabling homerow modifiers
 #define TAPPING_TERM 200
 #define QUICK_TAP_TERM 125
-// Per key: off for Space and Enter so tap-then-hold gives SYM / GUI
+// Per key: off for Space, Enter and A so tap-then-hold gives SYM / GUI / FNC
 #define QUICK_TAP_TERM_PER_KEY
 
 // Double-tap the Shift thumb for Caps Word (FOO_BAR); hold Shift as usual
 #define DOUBLE_TAP_SHIFT_TURNS_ON_CAPS_WORD
+
+#define ONESHOT_TIMEOUT 3000
 
 // Hold resolves as soon as another key is pressed AND released inside it
 // (kills the 200ms wait for SYM/EXT/GUI holds)
@@ -48,6 +50,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // Home-row mods only become mods when the next key is on the other hand
 #define CHORDAL_HOLD
+
+#define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
+#define NAV_STREAK_TERM 600
 
 // Hold-taps pressed within 150ms of a previous letter resolve as taps
 // (scoped to non-thumb keys in get_flow_tap_term)

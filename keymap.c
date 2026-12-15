@@ -20,7 +20,8 @@ enum custom_keycodes {
     VI_D,
     VI_ESC,
     VI_O,
-    VI_X
+    VI_X,
+    KEYLOG
 };
 
 // Combo definitions
@@ -61,7 +62,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_Q,           KC_W,           KC_E,           KC_R,           KC_T,           KC_Y,           KC_U,           KC_I,           KC_O,           KC_P,
         LT(FNC,KC_A),   LCTL_T(KC_S),   LALT_T(KC_D),   KC_F,           KC_G,           KC_H,           KC_J,           RALT_T(KC_K),   RCTL_T(KC_L),   KC_SCLN,
         KC_Z,           KC_X,           KC_C,           KC_V,           KC_B,           KC_N,           KC_M,           KC_COMM,        KC_DOT,         KC_SLSH,
-                                                        KC_LSFT,        LT(SYM,KC_SPC), LT(EXT,KC_BSPC),LGUI_T(KC_ENT)
+                                                        OSM(MOD_LSFT),  LT(SYM,KC_SPC), LT(EXT,KC_BSPC),LGUI_T(KC_ENT)
     ),
 
     [SYM] = LAYOUT_split_3x5_2(
@@ -87,7 +88,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [SETTINGS] = LAYOUT_split_3x5_2(
         QK_BOOT,        KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_TRNS,        KC_NO,          QK_BOOT,
-        KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,
+        KC_NO,          KC_NO,          KC_NO,          KEYLOG,         KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,
         KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,
                                                         KC_NO,          KC_NO,          KC_NO,          KC_NO
     ),
@@ -109,6 +110,47 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     )
 };
 
+static const uint8_t PROGMEM key_index[MATRIX_ROWS][MATRIX_COLS] = LAYOUT_split_3x5_2(
+     0,  1,  2,  3,  4,    5,  6,  7,  8,  9,
+    10, 11, 12, 13, 14,   15, 16, 17, 18, 19,
+    20, 21, 22, 23, 24,   25, 26, 27, 28, 29,
+                30, 31,   32, 33
+);
+
+static bool keylog_on = false;
+
+static uint8_t index_of(keyrecord_t *record) {
+    return pgm_read_byte(&key_index[record->event.key.row][record->event.key.col]);
+}
+
+static uint16_t combo_index_of(uint16_t keycode) {
+    for (uint16_t i = 0; i < ARRAY_SIZE(key_combos); i++) {
+        if (key_combos[i].keycode == keycode) return i;
+    }
+    return UINT16_MAX;
+}
+
+static void keylog_raw(keyrecord_t *record) {
+    if (!keylog_on || record->event.type != KEY_EVENT) return;
+    uprintf("KL r %lu %u %u %u\n", (unsigned long)timer_read32(), record->event.time, index_of(record), record->event.pressed);
+}
+
+static void keylog_processed(uint16_t keycode, keyrecord_t *record) {
+    if (!keylog_on) return;
+    unsigned long now = timer_read32();
+    if (record->event.type == COMBO_EVENT) {
+        uprintf("KL c %lu %u %u %u\n", now, record->event.time, combo_index_of(keycode), record->event.pressed);
+    } else if (record->event.type == KEY_EVENT) {
+        uprintf("KL p %lu %u %u %u %u %04X %08lX\n", now, record->event.time, index_of(record), record->event.pressed,
+                record->tap.count, keycode, (unsigned long)layer_state);
+    }
+}
+
+bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    keylog_raw(record);
+    return true;
+}
+
 // Handedness for CHORDAL_HOLD. Thumbs are '*' so Space/Bksp/Enter holds
 // work with keys on either hand. A is '*' too, since most of FNC sits on
 // the left hand under it.
@@ -119,6 +161,17 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM =
         'L', 'L', 'L', 'L', 'L',  'R', 'R', 'R', 'R', 'R',
                        '*', '*',  '*', '*'
     );
+
+static uint16_t fnc_hold_end_time;
+static bool     fnc_hold_ended = false;
+
+static bool in_nav_streak(keyrecord_t *record) {
+    return fnc_hold_ended && TIMER_DIFF_16(record->event.time, fnc_hold_end_time) < NAV_STREAK_TERM;
+}
+
+bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
+    return keycode == LT(FNC, KC_A) && in_nav_streak(record);
+}
 
 // Flow Tap only for finger hold-taps; thumbs always allowed to hold
 // immediately so symbols/numbers/GUI never lag after a letter.
@@ -136,12 +189,13 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_
     return 0;
 }
 
-// Tap-then-hold normally auto-repeats the tap. Off for Space and Enter so a
-// space followed quickly by a held Space gives SYM, not more spaces.
+// Tap-then-hold normally auto-repeats the tap. Off for Space, Enter and A so
+// a quick tap followed by a hold gives the layer, not repeated characters.
 uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case LT(SYM, KC_SPC):
         case LGUI_T(KC_ENT):
+        case LT(FNC, KC_A):
             return 0;
     }
     return QUICK_TAP_TERM;
@@ -283,6 +337,9 @@ static uint16_t dd_timer = 0;
 
 // A lone d (outside visual mode) cuts once the dd window passes.
 void housekeeping_task_user(void) {
+    if (fnc_hold_ended && timer_elapsed(fnc_hold_end_time) >= NAV_STREAK_TERM) {
+        fnc_hold_ended = false;
+    }
     if (dd_armed && timer_elapsed(dd_timer) >= LINE_TERM) {
         dd_armed = false;
         tap_code16(CUT);
@@ -291,7 +348,27 @@ void housekeeping_task_user(void) {
 
 // Macro processing
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    keylog_processed(keycode, record);
+
     bool was_visual = visual_on;
+
+    bool shifted = (get_mods() | get_oneshot_mods()) & MOD_BIT(KC_LSFT);
+    if (record->event.pressed && keycode >= SAFE_RANGE) {
+        del_oneshot_mods(MOD_BIT(KC_LSFT));
+    }
+
+    if (keycode == KEYLOG) {
+        if (record->event.pressed) {
+            keylog_on = !keylog_on;
+            uprintf("KL %s %lu\n", keylog_on ? "on" : "off", (unsigned long)timer_read32());
+        }
+        return false;
+    }
+
+    if (keycode == LT(FNC, KC_A) && !record->event.pressed) {
+        fnc_hold_end_time = record->event.time;
+        fnc_hold_ended    = record->tap.count == 0;
+    }
 
     // Count digits: accumulate, send nothing.
     if (IS_LAYER_ON(COUNT) && keycode >= KC_1 && keycode <= KC_0) {
@@ -335,7 +412,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (keycode == VISUAL) {
         if (record->event.pressed) {
             uint8_t mods = get_mods();
-            if (mods & MOD_BIT(KC_LSFT)) {
+            if (shifted) {
                 WITHOUT_LSFT(mods, tap_code(KC_HOME));
                 visual_set(true);
                 tap_code(KC_DOWN);
@@ -364,7 +441,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (visual_on && record->event.pressed) {
         if (is_motion(keycode)) {
             if (keycode == VI_G) {
-                visual_back = !(get_mods() & MOD_BIT(KC_LSFT));
+                visual_back = !shifted;
             } else {
                 visual_back = is_back_motion(keycode);
             }
@@ -399,7 +476,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                         tap_code16(LCTL(KC_HOME));
                         for (uint16_t i = 1; i < line; i++) tap_code(KC_DOWN);
                     });
-                } else if (mods & MOD_BIT(KC_LSFT)) {
+                } else if (shifted) {
                     WITHOUT_LSFT(mods, tap_code16(LCTL(KC_END)));
                 } else {
                     tap_code16(LCTL(KC_HOME));
@@ -415,7 +492,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                     vi_count = 0;
                     tap_code16(COPY);
                     yy_armed = false;
-                } else if (mods & MOD_BIT(KC_LSFT)) {
+                } else if (shifted) {
                     uint16_t n = take_count();
                     WITHOUT_LSFT(mods, lines_down(COPY, n));
                     yy_armed = false;
@@ -439,7 +516,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                     vi_count = 0;
                     tap_code16(CUT);
                     dd_armed = false;
-                } else if (mods & MOD_BIT(KC_LSFT)) {
+                } else if (shifted) {
                     vi_count = 0;
                     WITHOUT_LSFT(mods, { tap_code16(S(KC_END)); tap_code16(CUT); });
                     dd_armed = false;
@@ -458,7 +535,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             if (record->event.pressed) {
                 uint8_t mods = get_mods();
                 vi_count = 0;
-                if (mods & MOD_BIT(KC_LSFT)) {
+                if (shifted) {
                     WITHOUT_LSFT(mods, { tap_code(KC_HOME); tap_code(KC_ENT); tap_code(KC_UP); });
                 } else {
                     tap_code(KC_END);
@@ -477,7 +554,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                     tap_code16(CUT);
                 } else {
                     uint16_t n   = take_count();
-                    uint16_t key = (mods & MOD_BIT(KC_LSFT)) ? KC_BSPC : KC_DEL;
+                    uint16_t key = shifted ? KC_BSPC : KC_DEL;
                     WITHOUT_LSFT(mods, { for (uint16_t i = 0; i < n; i++) tap_code(key); });
                 }
             }

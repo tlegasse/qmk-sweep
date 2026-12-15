@@ -30,7 +30,8 @@ Dvorak with a few hold behaviours:
 * **Space** (left inner thumb) held: SYM layer
 * **Backspace** (right inner thumb) held: EXT layer
 * **Enter** (right outer thumb) held: GUI
-* Left outer thumb is a dedicated Shift; double-tap it for Caps Word
+* Left outer thumb is a one-shot Shift: tap it, then the letter, or hold it
+  like a normal Shift. A tap gives up after 3 s. Double-tap it for Caps Word
   (`FOO_BAR`), which ends at a space or punctuation
 
 Layer 1: SYM
@@ -100,7 +101,8 @@ Layer 4: SETTINGS
 ![SETTINGS layer](images/settings.svg)
 
 Hold **Space** and **Backspace** together. Either outer top key resets that
-half into the bootloader for flashing.
+half into the bootloader for flashing. The key under the
+left index finger turns the key event log on and off (see Key event log).
 
 Layer 5: GMOD
 -------------
@@ -142,9 +144,15 @@ Timing
 | Setting          | Value  |
 |------------------|--------|
 | `TAPPING_TERM`   | 200 ms |
-| `QUICK_TAP_TERM` | 125 ms (off for Space and Enter) |
+| `QUICK_TAP_TERM` | 125 ms (off for Space, Enter and A) |
 | `COMBO_TERM`     | 35 ms  |
 | `FLOW_TAP_TERM`  | 150 ms (100 ms for A) |
+| `NAV_STREAK_TERM`| 600 ms |
+
+For 600 ms after letting go of a held A, pressing A again turns on FNC the
+moment any other key goes down, so lifting A before the motion key no
+longer types "a". A tapped A, or Flow Tap after a typed letter, still gives
+a plain "a".
 
 Diagrams
 --------
@@ -158,6 +166,31 @@ python3 scripts/draw_layers.py
 
 Labels are translated to what Dvorak produces. New custom keycodes need a
 short label in the script's `CUSTOM` table.
+
+Key event log
+-------------
+
+For tuning timings from real typing instead of guesses. With logging on,
+the board reports every key press and release, how each hold-tap key
+resolved, and which combos fired, over the QMK console.
+
+```sh
+python3 scripts/keylog.py record     # then SETTINGS + Log to start; Ctrl-C to stop
+python3 scripts/keylog.py report     # counts and timings only
+python3 scripts/keylog.py report --examples
+```
+
+The log goes to `~/.local/state/crab_boom/keylog.txt` (readable only by
+you) and holds everything typed while logging is on, passwords included.
+Turn logging off before typing anything secret. Logging is always off after
+the board powers up.
+
+The report covers tap and hold counts and press lengths for every hold-tap
+key, taps corrected by Backspace (missed holds), fast holds started mid-typing
+(accidental holds), Flow Tap gaps, how soon A is pressed again after FNC,
+combos that fired by accident or were missed, and the keys most often
+followed by Backspace. `--examples` adds the key sequences around suspect
+events.
 
 Building and flashing
 ---------------------

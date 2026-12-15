@@ -48,6 +48,7 @@ NAMES = {
 CUSTOM = {
     "TMUX_SRCH": "^a [", "VISUAL": "Visual", "VI_G": "Top", "VI_Y": "Copy",
     "VI_D": "Cut", "VI_O": "Open", "VI_X": "Del", "VI_ESC": "cancel",
+    "KEYLOG": "Log",
 }
 MOD_TAP = {"LCTL_T": "Ctrl", "RCTL_T": "Ctrl", "LALT_T": "Alt",
            "RALT_T": "AltGr", "LGUI_T": "GUI", "LSFT_T": "Shift"}
@@ -83,6 +84,8 @@ def label(kc):
         if fn in PREFIX:
             inner = label(arg)[0]
             return PREFIX[fn] + inner, None
+        if fn == "OSM":
+            return "Shift", "1-shot"
         if fn == "MO":
             return layer_name(arg), None
     if kc in NAMES:
