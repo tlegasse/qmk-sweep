@@ -31,11 +31,16 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define MOUSEKEY_WHEEL_INTERVAL 50
 // The default is 40
 #define MOUSEKEY_WHEEL_TIME_TO_MAX 100
-#define COMBO_TERM 50  // Timeout in ms
+#define COMBO_TERM 35  // Timeout in ms; combo keys wait at most this long
 
 // Pick good defaults for enabling homerow modifiers
 #define TAPPING_TERM 200
 #define QUICK_TAP_TERM 125
+// Per key: off for Space and Enter so tap-then-hold gives SYM / GUI
+#define QUICK_TAP_TERM_PER_KEY
+
+// Double-tap the Shift thumb for Caps Word (FOO_BAR); hold Shift as usual
+#define DOUBLE_TAP_SHIFT_TURNS_ON_CAPS_WORD
 
 // Hold resolves as soon as another key is pressed AND released inside it
 // (kills the 200ms wait for SYM/EXT/GUI holds)
@@ -47,6 +52,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // Hold-taps pressed within 150ms of a previous letter resolve as taps
 // (scoped to non-thumb keys in get_flow_tap_term)
 #define FLOW_TAP_TERM 150
+
+// Holding Space/Backspace past the tapping term and letting go with no other
+// key still types the space/backspace (see get_retro_tapping)
+#define RETRO_TAPPING
+#define RETRO_TAPPING_PER_KEY
 
 // Underglow configuration
 #ifdef RGBLIGHT_ENABLE

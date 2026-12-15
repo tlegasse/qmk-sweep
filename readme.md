@@ -30,7 +30,8 @@ Dvorak with a few hold behaviours:
 * **Space** (left inner thumb) held: SYM layer
 * **Backspace** (right inner thumb) held: EXT layer
 * **Enter** (right outer thumb) held: GUI
-* Left outer thumb is a dedicated Shift
+* Left outer thumb is a dedicated Shift; double-tap it for Caps Word
+  (`FOO_BAR`), which ends at a space or punctuation
 
 Layer 1: SYM
 ------------
@@ -91,7 +92,7 @@ instead of digits. Let go of Backspace, then press the command: `10j`,
 `3w`, `5dd`, `3yy`, `2dj`, `4yk`, `10G` (go to line 10). Letting go of A
 clears a count, and any key that doesn't take one drops it.
 
-V, Y, D, G, O and X use the Shift thumb. The yy/dd window is `LINE_TERM` (400 ms).
+V, Y, D, G, O and X use the Shift thumb. The yy/dd window is `LINE_TERM` (300 ms).
 
 Layer 4: SETTINGS
 -----------------
@@ -141,8 +142,9 @@ Timing
 | Setting          | Value  |
 |------------------|--------|
 | `TAPPING_TERM`   | 200 ms |
-| `QUICK_TAP_TERM` | 125 ms |
-| `COMBO_TERM`     | 50 ms  |
+| `QUICK_TAP_TERM` | 125 ms (off for Space and Enter) |
+| `COMBO_TERM`     | 35 ms  |
+| `FLOW_TAP_TERM`  | 150 ms (100 ms for A) |
 
 Diagrams
 --------

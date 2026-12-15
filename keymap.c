@@ -130,9 +130,57 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_
             return 0;
     }
     if (is_flow_tap_key(keycode) && is_flow_tap_key(prev_keycode)) {
-        return FLOW_TAP_TERM;
+        // Shorter for A so FNC comes up soon after typing a word
+        return keycode == LT(FNC, KC_A) ? 100 : FLOW_TAP_TERM;
     }
     return 0;
+}
+
+// Tap-then-hold normally auto-repeats the tap. Off for Space and Enter so a
+// space followed quickly by a held Space gives SYM, not more spaces.
+uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case LT(SYM, KC_SPC):
+        case LGUI_T(KC_ENT):
+            return 0;
+    }
+    return QUICK_TAP_TERM;
+}
+
+// Caps Word on Dvorak. QMK's default list assumes QWERTY, but this board
+// sends QWERTY keycodes that Dvorak turns into other characters.
+bool caps_word_press_user(uint16_t keycode) {
+    switch (keycode) {
+        // QWERTY keycodes that type letters on Dvorak: capitalize
+        case KC_A: case KC_B: case KC_C: case KC_D: case KC_F: case KC_G:
+        case KC_H: case KC_I: case KC_J: case KC_K: case KC_L: case KC_M:
+        case KC_N: case KC_O: case KC_P: case KC_R: case KC_S: case KC_T:
+        case KC_U: case KC_V: case KC_X: case KC_Y:
+        case KC_SCLN: case KC_COMM: case KC_DOT: case KC_SLSH:
+        // Dvorak '-' becomes '_'
+        case KC_QUOT:
+            add_weak_mods(MOD_BIT(KC_LSFT));
+            return true;
+        // Keep the word going unshifted: digits, '_', Backspace, Delete
+        case KC_1 ... KC_0:
+        case LSFT(KC_QUOT):
+        case KC_BSPC:
+        case KC_DEL:
+            return true;
+        default:
+            return false; // space, punctuation, etc. end Caps Word
+    }
+}
+
+// Retro tap only the thumbs where a "changed my mind" tap is harmless.
+// Not Enter: a stray Enter in a terminal runs the command.
+bool get_retro_tapping(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case LT(SYM, KC_SPC):
+        case LT(EXT, KC_BSPC):
+            return true;
+    }
+    return false;
 }
 
 // Visual mode: FNC+v holds Shift so motions select. Any non-motion key
@@ -227,7 +275,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 }
 
 // Double-tap window for yy / dd
-#define LINE_TERM 400
+#define LINE_TERM 300
 static bool     yy_armed = false;
 static uint16_t yy_timer = 0;
 static bool     dd_armed = false;
