@@ -52,11 +52,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // Hold resolves as soon as another key is pressed AND released inside it
 // (kills the 200ms wait for SYM/EXT/GUI holds)
 #define PERMISSIVE_HOLD
+#define PERMISSIVE_HOLD_PER_KEY
 
 // Home-row mods only become mods when the next key is on the other hand
 #define CHORDAL_HOLD
 
-#define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
+#define HANDS_OFF_TERM 250
 
 // Hold-taps pressed within this long of a previous letter resolve as taps
 // (scoped to non-thumb keys in get_flow_tap_term)

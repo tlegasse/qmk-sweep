@@ -166,7 +166,9 @@ Key order decides between typing and a hold:
 * Flow Tap keeps home-row keys as letters for 100 ms after the last key while
   typing. It's off right after a Ctrl, Alt, GUI or FNC shortcut, so shortcuts
   can follow each other without a wait.
-* Shift applies as soon as the next key goes down.
+* With Shift held, a capital appears when the letter lifts or after 200 ms.
+* Once every key has been up for `HANDS_OFF_TERM` (250 ms), anything still held
+  by mistake is released.
 * With Ctrl, Alt or GUI held, home-row keys have 500 ms to count as a letter,
   so a slow Ctrl+T still sends T.
 
@@ -188,6 +190,7 @@ Feel test
 
 ```sh
 python3 scripts/feel.py
+python3 scripts/feel.py --hell
 python3 scripts/feel.py --failures 20
 python3 scripts/feel.py --keymap /path/to/a/changed/copy
 ```
@@ -203,9 +206,12 @@ letter before its hold key; the "loose" one sometimes doesn't.
 
 It also measures exact timing limits, tries every two-letter roll, lists the
 keys a full-size keyboard has that this one lacks, and checks the fixed rules
-in `sim/rules.txt`. It exits 1 if one of those breaks. Timing comes from the
-key event log once that has 1,000 plain letter presses. USB, debounce and the
-link between the halves are not simulated.
+in `sim/rules.txt`. `--hell` takes about four minutes and adds every hold with
+every key, bursts with 1 ms gaps, random mashing, five kinds of typist from 80
+to 150 wpm, a slow link between the halves and slow scanning. It exits 1 if a
+rule or a torture check breaks. Timing comes from the
+key event log once that has 1,000 plain letter presses. USB and debounce are not
+simulated.
 
 Key event log
 -------------

@@ -3,6 +3,7 @@
 
     python3 scripts/feel.py
     python3 scripts/feel.py --hours 10 --seed 7
+    python3 scripts/feel.py --hell
     python3 scripts/feel.py --failures 20
     python3 scripts/feel.py --keymap /path/to/a/changed/copy
 
@@ -18,8 +19,11 @@ before the key holding the layer or modifier. "loose" sometimes lets go of
 the holding key first, as people do on a normal keyboard.
 
 Timing comes from your key log once it has enough presses, and from typical
-fast-typist numbers until then. Exits 1 if a fixed rule in sim/rules.txt
-breaks.
+fast-typist numbers until then.
+
+--hell adds every hold with every key, bursts, random mashing, five kinds of
+typist from 80 to 150 wpm and imperfect hardware. Exits 1 if a fixed rule in
+sim/rules.txt or a torture check breaks.
 """
 import argparse
 import difflib
@@ -961,6 +965,8 @@ def main():
     ap.add_argument("--seed", type=int, default=1, help="same seed, same typing")
     ap.add_argument("--keymap", type=Path, default=ROOT, metavar="DIR",
                     help="folder with another keymap.c and config.h to try")
+    ap.add_argument("--hell", action="store_true", help="add the torture tests")
+    ap.add_argument("--hell-hours", type=float, default=1, help="scale of the torture tests (default 1)")
     ap.add_argument("--diagnose", type=int, default=270, help="failures to replay per typist (default 400)")
     ap.add_argument("--top", type=int, default=12, help="rows in the brain-power tables")
     ap.add_argument("--failures", type=int, default=0, metavar="N", help="also print N failures key by key")
@@ -979,6 +985,9 @@ def main():
     limits(engine)
     pairs(engine)
     coverage(engine)
+    if args.hell:
+        import hell
+        broken += hell.run(engine, args, style)
     for title, run in (("clean", clean), ("loose", loose)):
         if args.failures:
             heading(f"Failures, {title} typist")

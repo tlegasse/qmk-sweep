@@ -148,9 +148,30 @@ static void keylog_processed(uint16_t keycode, keyrecord_t *record) {
 
 static uint16_t last_press_time;
 static uint16_t previous_press_time;
+static uint16_t press_count;
+static uint16_t press_order[MATRIX_ROWS][MATRIX_COLS];
+static uint16_t last_tapped_order;
+
+static bool comes_after(uint16_t order, uint16_t other) {
+    return (int16_t)(order - other) > 0;
+}
+
+static uint16_t *press_order_of(keyrecord_t *record) {
+    return &press_order[record->event.key.row][record->event.key.col];
+}
+
+static void track_taps(keyrecord_t *record) {
+    if (record->event.type != KEY_EVENT) return;
+    if (record->event.pressed) {
+        *press_order_of(record) = ++press_count;
+    } else if (comes_after(*press_order_of(record), last_tapped_order)) {
+        last_tapped_order = *press_order_of(record);
+    }
+}
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
     keylog_raw(record);
+    track_taps(record);
     if (record->event.pressed) {
         previous_press_time = last_press_time;
         last_press_time     = record->event.time;
@@ -206,8 +227,8 @@ static void track_commands(uint16_t keycode, keyrecord_t *record) {
     last_was_command = (get_mods() & COMMAND_MODS) || IS_LAYER_ON(FNC) || IS_LAYER_ON(GMOD);
 }
 
-bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
-    return keycode == OSM(MOD_LSFT);
+bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
+    return comes_after(last_tapped_order, *press_order_of(record));
 }
 
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
@@ -376,7 +397,28 @@ static bool     dd_armed = false;
 static uint16_t dd_timer = 0;
 
 // A lone d (outside visual mode) cuts once the dd window passes.
+static bool any_key_down(void) {
+    for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
+        if (matrix_get_row(row)) return true;
+    }
+    return false;
+}
+
+static void release_leftovers(void) {
+    static uint32_t hands_on_time = 0;
+    if (any_key_down()) hands_on_time = timer_read32();
+    if (timer_elapsed32(hands_on_time) < HANDS_OFF_TERM) return;
+
+    uint8_t wanted_mods = visual_on ? MOD_BIT(KC_RSFT) : 0;
+    if (get_mods() == wanted_mods && !has_anykey() && !layer_state) return;
+    clear_keyboard_but_mods();
+    set_mods(wanted_mods);
+    send_keyboard_report();
+    layer_clear();
+}
+
 void housekeeping_task_user(void) {
+    release_leftovers();
     if (dd_armed && timer_elapsed(dd_timer) >= LINE_TERM) {
         dd_armed = false;
         tap_code16(CUT);
@@ -403,6 +445,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 
     track_commands(keycode, record);
+
+    if (record->event.pressed) clear_weak_mods();
 
     // Count digits: accumulate, send nothing.
     if (IS_LAYER_ON(COUNT) && keycode >= KC_1 && keycode <= KC_0) {
