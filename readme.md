@@ -146,13 +146,25 @@ Timing
 | `TAPPING_TERM`   | 200 ms |
 | `QUICK_TAP_TERM` | 125 ms (off for Space, Enter and A) |
 | `COMBO_TERM`     | 35 ms  |
-| `FLOW_TAP_TERM`  | 150 ms (100 ms for A) |
-| `NAV_STREAK_TERM`| 600 ms |
+| `FLOW_TAP_TERM`  | 100 ms |
+| `HOME_ROW_HOLD_TERM` | 150 ms |
+| `CHORD_TAPPING_TERM` | 500 ms |
 
-For 600 ms after letting go of a held A, pressing A again turns on FNC the
-moment any other key goes down, so lifting A before the motion key no
-longer types "a". A tapped A, or Flow Tap after a typed letter, still gives
-a plain "a".
+Key order decides between typing and a hold:
+
+* Let go of the hold key first and it's typing: O down, T down, O up, T up
+  types "ot".
+* Press and release the other key while the hold key is still down and it's a
+  shortcut, at any speed: O down, T down, T up, O up sends Ctrl+T. Ctrl and
+  Alt need a key on the other hand for this.
+* A, O, E, T and N also become holds after 150 ms; Space, Backspace and Enter
+  after 200 ms. A lone home-row letter let go of before 200 ms still types.
+* Flow Tap keeps home-row keys as letters for 100 ms after the last key while
+  typing. It's off right after a Ctrl, Alt, GUI or FNC shortcut, so shortcuts
+  can follow each other without a wait.
+* Shift applies as soon as the next key goes down.
+* With Ctrl, Alt or GUI held, home-row keys have 500 ms to count as a letter,
+  so a slow Ctrl+T still sends T.
 
 Diagrams
 --------
@@ -187,7 +199,7 @@ the board powers up.
 
 The report covers tap and hold counts and press lengths for every hold-tap
 key, taps corrected by Backspace (missed holds), fast holds started mid-typing
-(accidental holds), Flow Tap gaps, how soon A is pressed again after FNC,
+(accidental holds), Flow Tap gaps, hold-taps pressed soon after a shortcut,
 combos that fired by accident or were missed, and the keys most often
 followed by Backspace. `--examples` adds the key sequences around suspect
 events.

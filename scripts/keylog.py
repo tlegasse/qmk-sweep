@@ -42,7 +42,6 @@ def define(name, default):
 
 TAPPING_TERM = define("TAPPING_TERM", 200)
 FLOW_TAP_TERM = define("FLOW_TAP_TERM", 150)
-NAV_STREAK_TERM = define("NAV_STREAK_TERM", 600)
 COMBO_TERM = define("COMBO_TERM", 50)
 CORRECTION_WINDOW = 1000
 
@@ -50,7 +49,7 @@ BASE = LAYERS["BASE"]
 HOLD_TAP = {i for i, kc in enumerate(BASE) if re.match(r"(LT|\w+_T|OSM)\(", kc)}
 BSPC = BASE.index("LT(EXT,KC_BSPC)")
 SPACE = BASE.index("LT(SYM,KC_SPC)")
-A_KEY = BASE.index("LT(FNC,KC_A)")
+COMMAND_KEYS = {i for i in HOLD_TAP if i < 30} | {BASE.index("LGUI_T(KC_ENT)")}
 UNRESOLVED = None
 HELD = 0
 
@@ -242,11 +241,10 @@ def hold_taps(sessions, ex):
 
 def flow_tap(sessions):
     heading("Flow Tap")
-    print(f"  Gap from the previous key press to a hold-tap press. FLOW_TAP_TERM is {FLOW_TAP_TERM} ms, A 100 ms.")
+    print(f"  Gap from the last key press or release to a hold-tap press. FLOW_TAP_TERM is {FLOW_TAP_TERM} ms.")
     print("  Many holds just over the term, or corrected taps under it, mean the term is too long.")
     rows = []
     for k in sorted(k for k in HOLD_TAP if k < 30):
-        term = 100 if k == A_KEY else FLOW_TAP_TERM
         hold_gaps, tap_gaps, fixed = [], [], 0
         for s in sessions:
             ps = s.presses
@@ -254,39 +252,40 @@ def flow_tap(sessions):
                 p = ps[i]
                 if p.key != k or p.tap is UNRESOLVED:
                     continue
-                gap = p.down - ps[i - 1].down
+                prev = ps[i - 1]
+                gap = p.down - (prev.up if prev.up and prev.up < p.down else prev.down)
                 (hold_gaps if p.tap == HELD else tap_gaps).append(gap)
-                fixed += p.tap != HELD and gap < term and followed_by_bspc(ps, i)
+                fixed += p.tap != HELD and gap < FLOW_TAP_TERM and followed_by_bspc(ps, i)
         if hold_gaps or tap_gaps:
             rows.append([name(k), len(hold_gaps), spread(hold_gaps, 5, 10, 25), fmt(pct(tap_gaps, 50)),
-                         sum(term <= g < term + 75 for g in hold_gaps), fixed])
+                         sum(FLOW_TAP_TERM <= g < FLOW_TAP_TERM + 75 for g in hold_gaps), fixed])
     table(["key", "holds", "hold gap p5/10/25", "tap gap p50", "holds ≤75 ms over", "corrected taps under"], rows)
     print()
 
 
-def nav_streak(sessions, ex):
-    heading("A pressed again after FNC")
-    print(f"  Time from releasing a held A to the next A press. NAV_STREAK_TERM is {NAV_STREAK_TERM} ms.")
+def command_streak(sessions, ex):
+    heading("Home-row keys and Enter pressed soon after a shortcut")
+    print("  Time from releasing a held FNC, Ctrl, Alt or GUI key to the next press of one of them.")
     buckets = [(0, 200), (200, 400), (400, 600), (600, 800), (800, 1200), (1200, 3000)]
     stats = {b: Counter() for b in buckets}
     for s in sessions:
         ps = s.presses
         last_end = None
         for i, p in enumerate(ps):
-            if p.key != A_KEY or p.tap is UNRESOLVED:
-                continue
-            if last_end is not None:
-                gap = p.down - last_end
+            if p.key in COMMAND_KEYS and p.tap is not UNRESOLVED and last_end is not None:
                 for b in buckets:
-                    if b[0] <= gap < b[1]:
-                        stats[b]["fnc" if p.tap == HELD else "a"] += 1
+                    if b[0] <= p.down - last_end < b[1]:
+                        stats[b]["held" if p.tap == HELD else "tapped"] += 1
                         if p.tap != HELD and followed_by_bspc(ps, i):
                             stats[b]["fixed"] += 1
-                            ex.add("nav", ps, i)
-            last_end = p.up if p.tap == HELD else None
-    table(["gap", "FNC again", "typed a", "a then Bksp"],
-          [[f"{a}-{b} ms", c["fnc"], c["a"], c["fixed"]] for (a, b), c in stats.items()])
-    ex.show("nav", "a then Bksp")
+                            ex.add("streak", ps, i)
+            if p.key in COMMAND_KEYS and p.tap == HELD:
+                last_end = p.up
+            elif last_end is not None and p.down > last_end:
+                last_end = None
+    table(["gap", "held", "tapped", "tapped then Bksp"],
+          [[f"{a}-{b} ms", c["held"], c["tapped"], c["fixed"]] for (a, b), c in stats.items()])
+    ex.show("streak", "tapped then Bksp")
     print()
 
 
@@ -380,7 +379,7 @@ def report(path, examples):
     overview(sessions)
     hold_taps(sessions, ex)
     flow_tap(sessions)
-    nav_streak(sessions, ex)
+    command_streak(sessions, ex)
     combos(sessions, ex)
     corrections(sessions)
 

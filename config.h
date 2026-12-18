@@ -35,6 +35,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // Pick good defaults for enabling homerow modifiers
 #define TAPPING_TERM 200
+#define TAPPING_TERM_PER_KEY
+#define HOME_ROW_HOLD_TERM 150
+#define CHORD_TAPPING_TERM 500
 #define QUICK_TAP_TERM 125
 // Per key: off for Space, Enter and A so tap-then-hold gives SYM / GUI / FNC
 #define QUICK_TAP_TERM_PER_KEY
@@ -52,16 +55,17 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define CHORDAL_HOLD
 
 #define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
-#define NAV_STREAK_TERM 600
 
-// Hold-taps pressed within 150ms of a previous letter resolve as taps
+// Hold-taps pressed within this long of a previous letter resolve as taps
 // (scoped to non-thumb keys in get_flow_tap_term)
-#define FLOW_TAP_TERM 150
+#define FLOW_TAP_TERM 100
 
 // Holding Space/Backspace past the tapping term and letting go with no other
 // key still types the space/backspace (see get_retro_tapping)
 #define RETRO_TAPPING
 #define RETRO_TAPPING_PER_KEY
+#define DUMMY_MOD_NEUTRALIZER_KEYCODE KC_RIGHT_CTRL
+#define MODS_TO_NEUTRALIZE {MOD_BIT(KC_LEFT_ALT), MOD_BIT(KC_RIGHT_ALT)}
 
 // Underglow configuration
 #ifdef RGBLIGHT_ENABLE

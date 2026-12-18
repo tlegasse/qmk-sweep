@@ -162,15 +162,45 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM =
                        '*', '*',  '*', '*'
     );
 
-static uint16_t fnc_hold_end_time;
-static bool     fnc_hold_ended = false;
+#define COMMAND_MODS (MOD_MASK_CTRL | MOD_MASK_ALT | MOD_MASK_GUI)
 
-static bool in_nav_streak(keyrecord_t *record) {
-    return fnc_hold_ended && TIMER_DIFF_16(record->event.time, fnc_hold_end_time) < NAV_STREAK_TERM;
+static bool     last_was_command = false;
+static uint16_t hold_press_time;
+
+static bool is_home_row_hold(uint16_t keycode) {
+    switch (keycode) {
+        case LT(FNC, KC_A):
+        case LCTL_T(KC_S):
+        case LALT_T(KC_D):
+        case RALT_T(KC_K):
+        case RCTL_T(KC_L):
+            return true;
+    }
+    return false;
+}
+
+static bool is_held_tap_hold(uint16_t keycode, keyrecord_t *record) {
+    return (IS_QK_MOD_TAP(keycode) || IS_QK_LAYER_TAP(keycode)) && record->tap.count == 0;
+}
+
+static void track_commands(uint16_t keycode, keyrecord_t *record) {
+    if (!record->event.pressed) return;
+    if (is_held_tap_hold(keycode, record)) {
+        hold_press_time = record->event.time;
+        return;
+    }
+    if (IS_MODIFIER_KEYCODE(keycode) || IS_QK_ONE_SHOT_MOD(keycode)) return;
+    last_was_command = (get_mods() & COMMAND_MODS) || IS_LAYER_ON(FNC) || IS_LAYER_ON(GMOD);
 }
 
 bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
-    return keycode == LT(FNC, KC_A) && in_nav_streak(record);
+    return keycode == OSM(MOD_LSFT);
+}
+
+uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+    if (!is_home_row_hold(keycode)) return TAPPING_TERM;
+    bool is_chord_key = keycode != LT(FNC, KC_A) && (get_mods() & COMMAND_MODS);
+    return is_chord_key ? CHORD_TAPPING_TERM : HOME_ROW_HOLD_TERM;
 }
 
 // Flow Tap only for finger hold-taps; thumbs always allowed to hold
@@ -182,11 +212,8 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_
         case LGUI_T(KC_ENT):
             return 0;
     }
-    if (is_flow_tap_key(keycode) && is_flow_tap_key(prev_keycode)) {
-        // Shorter for A so FNC comes up soon after typing a word
-        return keycode == LT(FNC, KC_A) ? 100 : FLOW_TAP_TERM;
-    }
-    return 0;
+    if (last_was_command) return 0;
+    return is_flow_tap_key(keycode) && is_flow_tap_key(prev_keycode) ? FLOW_TAP_TERM : 0;
 }
 
 // Tap-then-hold normally auto-repeats the tap. Off for Space, Enter and A so
@@ -226,7 +253,8 @@ bool caps_word_press_user(uint16_t keycode) {
     }
 }
 
-// Retro tap only the thumbs where a "changed my mind" tap is harmless.
+// Retro tap the thumbs where a "changed my mind" tap is harmless, and
+// home-row letters let go of before TAPPING_TERM.
 // Not Enter: a stray Enter in a terminal runs the command.
 bool get_retro_tapping(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
@@ -234,7 +262,7 @@ bool get_retro_tapping(uint16_t keycode, keyrecord_t *record) {
         case LT(EXT, KC_BSPC):
             return true;
     }
-    return false;
+    return is_home_row_hold(keycode) && TIMER_DIFF_16(record->event.time, hold_press_time) < TAPPING_TERM;
 }
 
 // Visual mode: FNC+v holds Shift so motions select. Any non-motion key
@@ -314,8 +342,7 @@ static bool uses_count(uint16_t keycode) {
 }
 
 static bool is_hold_or_mod(uint16_t keycode, keyrecord_t *record) {
-    if ((IS_QK_MOD_TAP(keycode) || IS_QK_LAYER_TAP(keycode)) && record->tap.count == 0) return true;
-    return IS_MODIFIER_KEYCODE(keycode);
+    return is_held_tap_hold(keycode, record) || IS_MODIFIER_KEYCODE(keycode);
 }
 
 // Holding A and Backspace together turns on COUNT. Holding Space and
@@ -337,9 +364,6 @@ static uint16_t dd_timer = 0;
 
 // A lone d (outside visual mode) cuts once the dd window passes.
 void housekeeping_task_user(void) {
-    if (fnc_hold_ended && timer_elapsed(fnc_hold_end_time) >= NAV_STREAK_TERM) {
-        fnc_hold_ended = false;
-    }
     if (dd_armed && timer_elapsed(dd_timer) >= LINE_TERM) {
         dd_armed = false;
         tap_code16(CUT);
@@ -365,10 +389,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 
-    if (keycode == LT(FNC, KC_A) && !record->event.pressed) {
-        fnc_hold_end_time = record->event.time;
-        fnc_hold_ended    = record->tap.count == 0;
-    }
+    track_commands(keycode, record);
 
     // Count digits: accumulate, send nothing.
     if (IS_LAYER_ON(COUNT) && keycode >= KC_1 && keycode <= KC_0) {
