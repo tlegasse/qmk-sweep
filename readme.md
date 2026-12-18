@@ -132,11 +132,14 @@ Combos
 | , + .           | Tab                          |
 | ' + ,           | tmux prefix `C-a` then `[`   |
 | J + K           | Esc                          |
-| C + R           | Delete                       |
-| R + L           | Save (`C-s`)                 |
+| C + R           | Delete (after a pause)       |
+| R + L           | Save (`C-s`, after a pause)  |
 | M + W           | `C-a`                        |
 | J + K on FNC    | Esc / cancel visual mode     |
 | Bksp + Enter    | GMOD layer                   |
+
+C + R and R + L are common letter pairs, so they only fire when no other key
+went down in the last `COMBO_IDLE_TERM` (150 ms). Hold the combo to repeat it.
 
 Timing
 ------
@@ -146,6 +149,7 @@ Timing
 | `TAPPING_TERM`   | 200 ms |
 | `QUICK_TAP_TERM` | 125 ms (off for Space, Enter and A) |
 | `COMBO_TERM`     | 35 ms  |
+| `COMBO_IDLE_TERM` | 150 ms |
 | `FLOW_TAP_TERM`  | 100 ms |
 | `HOME_ROW_HOLD_TERM` | 150 ms |
 | `CHORD_TAPPING_TERM` | 500 ms |
@@ -178,6 +182,30 @@ python3 scripts/draw_layers.py
 
 Labels are translated to what Dvorak produces. New custom keycodes need a
 short label in the script's `CUSTOM` table.
+
+Feel test
+---------
+
+```sh
+python3 scripts/feel.py
+python3 scripts/feel.py --failures 20
+python3 scripts/feel.py --keymap /path/to/a/changed/copy
+```
+
+Compiles `keymap.c` and `config.h` into QMK's native test harness and has a
+simulated typist do prose, code, shell, vim, browser and window work at
+100-125 wpm. Nothing is sent to the computer and the board isn't needed.
+
+Workflows that go wrong get more playing time. Each failure is replayed with
+small timing changes to find the smallest one that fixes it, which is what
+you would have to do on purpose. The "clean" typist always lifts a shortcut's
+letter before its hold key; the "loose" one sometimes doesn't.
+
+It also measures exact timing limits, tries every two-letter roll, lists the
+keys a full-size keyboard has that this one lacks, and checks the fixed rules
+in `sim/rules.txt`. It exits 1 if one of those breaks. Timing comes from the
+key event log once that has 1,000 plain letter presses. USB, debounce and the
+link between the halves are not simulated.
 
 Key event log
 -------------

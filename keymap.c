@@ -146,9 +146,22 @@ static void keylog_processed(uint16_t keycode, keyrecord_t *record) {
     }
 }
 
+static uint16_t last_press_time;
+static uint16_t previous_press_time;
+
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
     keylog_raw(record);
+    if (record->event.pressed) {
+        previous_press_time = last_press_time;
+        last_press_time     = record->event.time;
+    }
     return true;
+}
+
+bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
+    bool needs_pause = combo_index == COMBO_DEL || combo_index == COMBO_SAVE;
+    bool is_underway = combo->state != 0;
+    return !needs_pause || is_underway || TIMER_DIFF_16(last_press_time, previous_press_time) >= COMBO_IDLE_TERM;
 }
 
 // Handedness for CHORDAL_HOLD. Thumbs are '*' so Space/Bksp/Enter holds

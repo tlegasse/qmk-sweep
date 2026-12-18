@@ -1,0 +1,74 @@
+focus, 60ms, ctrl+t nested | +Enter 60 +h 60 -h 30 -Enter 60 +o 50 +t 60 -t 30 -o | G-h C-t
+focus, 60ms, ctrl+t rolled | +Enter 60 +h 60 -h 30 -Enter 60 +o 50 +t 40 -o 40 -t | G-h o t
+focus, 300ms, ctrl+t rolled | +Enter 60 +h 60 -h 30 -Enter 300 +o 50 +t 40 -o 40 -t | G-h o t
+focus, 100ms, ctrl held 400ms | +Enter 60 +h 60 -h 30 -Enter 60 +o 400 +t 60 -t 30 -o | G-h C-t
+ctrl+t, 80ms, ctrl+w rolled | +o 60 +t 60 -t 30 -o 80 +o 50 +w 60 -o 40 -w | C-t o w
+ctrl+t, 80ms, focus rolled | +o 60 +t 60 -t 30 -o 80 +Enter 50 +h 40 -Enter 40 -h | C-t Enter h
+ctrl+t, 80ms, nav rolled | +o 60 +t 60 -t 30 -o 80 +a 50 +j 40 -a 40 -j | C-t a j
+nav, 80ms, ctrl+t rolled | +a 60 +j 60 -j 30 -a 80 +o 50 +t 40 -o 40 -t | Down o t
+nav, 80ms, nav rolled | +a 60 +j 60 -j 30 -a 80 +a 50 +j 40 -a 40 -j | Down a j
+alt+h, 80ms, ctrl+w rolled | +e 60 +h 60 -h 30 -e 80 +o 50 +w 60 -o 40 -w | A-h o w
+right ctrl+a, 60ms, again nested | +n 60 +a 60 -a 30 -n 60 +n 50 +a 60 -a 30 -n | C-a C-a
+cold focus rolled | +Enter 50 +h 40 -Enter 40 -h | Enter h
+cold ctrl+w nested | +o 50 +w 60 -w 30 -o | C-w
+ctrl held, slow t | +o 250 +t 260 -t 30 -o | C-t
+ctrl+alt+h | +o 60 +e 60 +h 60 -h 30 -e 10 -o | C-A-h
+gui+workspace then ctrl+t rolled | +Enter +Bksp 80 +m 60 -m 30 -Bksp -Enter 80 +o 50 +t 40 -o 40 -t | G-7 o t
+type, 110ms, ctrl+w nested | +c 60 -c 110 +o 50 +w 60 -w 30 -o | c C-w
+type: 'on' mid word rolled | +h 70 -h 50 +o 60 +n 40 -o 50 -n | h o n
+type: 'the' rolled | +t 70 +h 30 -t 40 +e 30 -h 40 -e | t h e
+type: cold 'on' rolled | +o 70 +n 30 -o 50 -n | o n
+type: cold 'and' rolled | +a 70 +n 30 -a 40 +d 30 -n 40 -d | a n d
+type: ctrl+t, 'go on' rolled | +o 60 +t 60 -t 30 -o 150 +g 70 -g 60 +o 50 -o 60 +Space 50 -Space 70 +o 60 +n 40 -o 50 -n | C-t g o Space o n
+type: word Enter word rolled | +d 70 -d 150 +Enter 60 +h 30 -Enter 50 -h | d Enter h
+type: word Space word rolled | +d 70 -d 60 +Space 60 +h 30 -Space 50 -h | d Space h
+type: paren then Space x rolled | +Space 60 +h 1 -h 20 -Space 60 +Space 60 +x 30 -Space 50 -x | S-9 Space x
+shift tap then t | +Shift 60 -Shift 60 +t 70 -t | S-t
+shift rolled t | +Shift 60 +t 30 -Shift 50 -t | S-t
+shift rolled h | +Shift 60 +h 30 -Shift 50 -h | S-h
+shift held h t | +Shift 60 +h 60 -h 30 +t 60 -t 30 -Shift | S-h S-t
+shift tap affects one letter | +Shift 60 -Shift 60 +h 60 -h 60 +h 60 -h | S-h h
+slow focus, 60ms, ctrl+t nested | +Enter 260 +h 60 -h 30 -Enter 60 +o 50 +t 60 -t 30 -o | G-h C-t
+slow focus, 60ms, ctrl+t held 400ms | +Enter 260 +h 60 -h 30 -Enter 60 +o 400 +t 60 -t 30 -o | G-h C-t
+slow focus, 60ms, ctrl+t rolled | +Enter 260 +h 60 -h 30 -Enter 60 +o 50 +t 40 -o 40 -t | G-h o t
+two slow ctrl+w, gap 100 | +o 250 +w 60 -w 30 -o 100 +o 50 +w 60 -w 30 -o | C-w C-w
+digits twice, rolled | +Bksp 60 +g 60 -g 30 -Bksp 80 +Bksp 50 +c 40 -Bksp 40 -c | 1 Bksp c
+ctrl+c rolled after focus (combo key) | +Enter 60 +h 60 -h 30 -Enter 80 +o 50 +c 50 -o 30 -c | G-h o c
+ctrl+tab combo under ctrl | +o 250 +, +. 50 -. -, 30 -o | C-Tab
+fix typo: digit, bksp, letter rolled | +Bksp 60 +g 60 -g 30 -Bksp 250 +Bksp 60 -Bksp 60 +h 60 -h | 1 Bksp h
+type: 'h' 120ms 'on' rolled | +h 70 -h 120 +o 60 +n 40 -o 50 -n | h o n
+caps word | +Shift 50 -Shift 50 +Shift 50 -Shift 50 +h 60 -h 60 +t 60 -t | S-h S-t
+type: ctrl+t, 'on' rolled at 150ms | +o 60 +t 60 -t 30 -o 150 +o 60 +n 40 -o 50 -n | C-t o n
+type: digit Enter letter rolled | +Bksp 60 +g 60 -g 30 -Bksp 200 +Enter 60 +h 30 -Enter 50 -h | 1 Enter h
+type: space 'on' rolled | +d 60 -d 60 +Space 60 -Space 60 +o 60 +n 40 -o 50 -n | d Space o n
+after pause ctrl+w rolled | +o 50 +w 60 -o 40 -w | o w
+o up 1ms before t up, fast | +o 60 +t 40 -o 1 -t | o t
+t up 1ms before o up, fast | +o 60 +t 40 -t 1 -o | C-t
+o up before t down | +o 60 -o 1 +t 40 -t | o t
+o held 170 over t, o lifts first | +o 100 +t 70 -o 40 -t | C-t
+fast nested after ctrl+t, gap 40 | +o 60 +t 60 -t 30 -o 40 +o 30 +w 30 -w 10 -o | C-t C-w
+a held 170 over j, a lifts first | +a 100 +j 70 -a 40 -j | Down
+lone o 140 | +o 140 -o | o
+lone o 180 | +o 180 -o | o
+lone e 180 | +e 180 -e | e
+lone t 180 | +t 180 -t | t
+lone a 180 | +a 180 -a | a
+lone o 300 | +o 300 -o | 
+lone Enter 180 | +Enter 180 -Enter | Enter
+shift, slow o | +Shift 60 -Shift 60 +o 180 -o | S-o
+same-hand ctrl+u held 160 | +o 160 +u 60 -u 20 -o | C-u
+typing, slow lone o 180 | +h 70 -h 130 +o 180 -o | h o
+src: fast rc, 60ms after s | +; 1 -; 1 +h 60 -h 60 +r 12 +c 50 -r 20 -c | ; h r c
+rc rolled over held a | +a 60 +r 12 -a 8 +c 50 -r 20 -c | a r c
+across: cr fast mid word | +a 60 -a 30 +c 12 +r 50 -c 20 -r | a c r
+space then cr fast | +Space 60 -Space 50 +c 12 +r 50 -c 20 -r | Space c r
+world: rl fast | +h 60 -h 40 +r 12 +l 50 -r 20 -l | h r l
+early: lr fast | +h 60 -h 40 +l 12 +r 50 -l 20 -r | h l r
+delete after 200ms pause | +h 60 -h 140 +r 12 +c 60 -r 10 -c | h Del
+delete after pause, c first | +h 60 -h 300 +c 12 +r 60 -c 10 -r | h Del
+delete, then type | +r 5 +c 60 -r 10 -c 60 +h 60 -h | Del h
+delete twice, 200ms apart | +r 5 +c 60 -r 10 -c 130 +r 5 +c 60 -r 10 -c | Del Del
+save after pause | +h 60 -h 300 +r 12 +l 60 -r 10 -l | h C-s
+known: cold rc fast | +r 12 +c 50 -r 20 -c | Del
+tab still instant after letter | +h 60 -h 40 +, 5 +. 50 -, 5 -. | h Tab
+esc still instant after letter | +h 60 -h 40 +j 5 +k 50 -j 5 -k | h Esc

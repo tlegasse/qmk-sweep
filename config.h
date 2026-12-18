@@ -32,6 +32,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // The default is 40
 #define MOUSEKEY_WHEEL_TIME_TO_MAX 100
 #define COMBO_TERM 35  // Timeout in ms; combo keys wait at most this long
+#define COMBO_SHOULD_TRIGGER
+#define COMBO_IDLE_TERM 150
 
 // Pick good defaults for enabling homerow modifiers
 #define TAPPING_TERM 200
